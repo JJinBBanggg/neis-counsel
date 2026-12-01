@@ -229,13 +229,26 @@ table.rec tr.locked { background: #f9fbfd; }
 table.rec tr.has-err { background: var(--red-50); }
 table.rec .input { height: 36px; font-size: 14px; padding: 0 8px; border-radius: 8px; }
 table.rec textarea.input { min-height: 56px; line-height: 1.45; }
-table.rec { min-width: 1540px; }
+table.rec { min-width: 1780px; }
 table.rec [data-f="date"] { min-width: 138px; }
 table.rec [data-f="type"] { min-width: 112px; }
 table.rec [data-f="sub"] { min-width: 150px; }
 table.rec [data-f="gender"] { min-width: 72px; }
 table.rec [data-f="topic"] { min-width: 150px; }
 table.rec [data-f="title"] { min-width: 180px; }
+table.rec [data-f="memo"] { min-width: 220px; background: #fffef6; }
+.ai-card { margin: 0 0 12px; padding: 14px 18px; border-color: #c9d8fb; background: linear-gradient(180deg, #f7faff, #fff); }
+.ai-card summary { cursor: pointer; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; list-style: none; }
+.ai-card summary::-webkit-details-marker { display: none; }
+.ai-card summary::before { content: '▸'; color: var(--blue); font-weight: 800; transition: transform .15s; }
+.ai-card[open] summary::before { transform: rotate(90deg); }
+.ai-title { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; color: var(--navy); font-size: 16px; }
+.ai-steps { margin: 12px 0 6px; padding-left: 22px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
+.ai-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; align-items: center; }
+.ai-btns .ai-chatgpt { border-color: #10a37f; color: #0b7a5f; }
+.ai-btns .ai-claude { border-color: #d97757; color: #b4532f; }
+.ai-btns .ai-gemini { border-color: #4b7bec; color: #2d5bd1; }
+#aiResult { margin-top: 8px; font-size: 13px; }
 table.rec [data-f="content"] { min-width: 320px; }
 table.rec [data-f="minutes"] { min-width: 80px; }
 table.rec [data-f="media"] { min-width: 112px; }

@@ -27,6 +27,7 @@
     copy: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
     download: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5M12 15V3"/></svg>',
     plus: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+    ai: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>',
     minus: '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 12h14"/></svg>',
   };
 
@@ -40,7 +41,7 @@
       start: `${year}-03-02`, end: iso(lastFeb),
       mediaInd: '면담', mediaPar: '사이버상담', people: 1,
       genderMode: 'each', timeMode: 'type', minInd: 10, minPar: 20,
-      rIndLo: 10, rIndHi: 20, rParLo: 15, rParHi: 30, semester: 'auto',
+      semester: 'auto',
     };
   }
   let S;
@@ -87,7 +88,7 @@
   const alertBox = (kind, html) => `<div class="alert ${kind}">${I[kind === 'err' ? 'warn' : kind === 'ok' ? 'ok' : kind === 'warn' ? 'warn' : 'info']}<div>${html}</div></div>`;
 
   function renderStepper() {
-    const names = ['기본 정보', '상담일자 선택', '상담 기록 확인', '파일 저장·복사'];
+    const names = ['기본 정보', '상담일자 선택', '상담 기록 작성', '파일 저장·복사'];
     $('#stepper').innerHTML = names.map((n, i) => {
       const k = i + 1;
       const cls = k === S.step ? 'active' : k < S.step || k <= S.maxStep ? 'done' : '';
@@ -142,22 +143,17 @@
             <div class="field"><label for="f-mp">학부모상담 매체</label><select class="input" id="f-mp" data-cfg="mediaPar">${opt(mediaOpts, c.mediaPar)}</select></div>
             <div class="field"><label for="f-gm">성별 입력 방식</label><select class="input" id="f-gm" data-cfg="genderMode">
               <option value="each" ${c.genderMode === 'each' ? 'selected' : ''}>기록마다 직접 선택</option>
-              <option value="random" ${c.genderMode === 'random' ? 'selected' : ''}>남·여 무작위 배치</option>
               ${['남', '여', '혼성'].map((g) => `<option value="${g}" ${c.genderMode === g ? 'selected' : ''}>모두 '${g}'(으)로 시작</option>`).join('')}
             </select></div>
             <div class="field"><label for="f-tm">상담시간 입력 방식</label><select class="input" id="f-tm" data-cfg="timeMode">
               <option value="type" ${c.timeMode === 'type' ? 'selected' : ''}>유형별 같은 시간</option>
-              <option value="random" ${c.timeMode === 'random' ? 'selected' : ''}>범위 안에서 무작위</option>
               <option value="each" ${c.timeMode === 'each' ? 'selected' : ''}>기록마다 직접 입력</option>
             </select></div>
-            ${c.timeMode === 'random' ? `
-            <div class="field"><label>개인상담 시간 범위</label><div class="input-unit"><input class="input" type="number" min="1" max="600" value="${c.rIndLo}" data-cfg="rIndLo" aria-label="개인상담 최소"><span>~</span><input class="input" type="number" min="1" max="600" value="${c.rIndHi}" data-cfg="rIndHi" aria-label="개인상담 최대"><span>분</span></div></div>
-            <div class="field"><label>학부모상담 시간 범위</label><div class="input-unit"><input class="input" type="number" min="1" max="600" value="${c.rParLo}" data-cfg="rParLo" aria-label="학부모상담 최소"><span>~</span><input class="input" type="number" min="1" max="600" value="${c.rParHi}" data-cfg="rParHi" aria-label="학부모상담 최대"><span>분</span></div></div>`
-            : c.timeMode === 'type' ? `
+            ${c.timeMode === 'type' ? `
             <div class="field"><label for="f-mini">개인상담 시간</label><div class="input-unit"><input class="input" id="f-mini" type="number" min="1" max="600" value="${c.minInd}" data-cfg="minInd"><span>분</span></div></div>
             <div class="field"><label for="f-minp">학부모상담 시간</label><div class="input-unit"><input class="input" id="f-minp" type="number" min="1" max="600" value="${c.minPar}" data-cfg="minPar"><span>분</span></div></div>` : ''}
           </div>
-          <p class="hint" style="margin:12px 0 0">상담시간은 분 단위로 입력하면 나이스 형식(시·분)으로 자동 환산됩니다. 예) 90분 → 1시 30분${c.timeMode === 'random' ? ' · 무작위 시간은 5분 단위로 정해집니다.' : ''}</p>
+          <p class="hint" style="margin:12px 0 0">상담시간은 분 단위로 입력하면 나이스 형식(시·분)으로 자동 환산됩니다. 예) 90분 → 1시 30분</p>
         </div>
 
         <div class="card">
@@ -206,7 +202,6 @@
     let msg = '';
     if (t.all <= 0) msg = '상담 건수를 1건 이상 입력해 주세요.';
     else if (!c.start || !c.end || c.start > c.end) msg = '상담기간을 확인해 주세요.';
-    else if (c.timeMode === 'random' && (!(+c.rIndLo >= 1) || !(+c.rParLo >= 1) || +c.rIndLo > +c.rIndHi || +c.rParLo > +c.rParHi)) msg = '무작위 시간 범위를 확인해 주세요. (최소 ≤ 최대, 1분 이상)';
     else if (S.an && t.all > S.an.capacity) msg = `원본 입력 가능 행(${S.an.capacity})보다 많아 파일을 나누어 저장합니다.`;
     el.textContent = msg;
     btn.disabled = t.all <= 0 || !c.start || !c.end || c.start > c.end;
@@ -416,28 +411,25 @@
     return s;
   }
   const recSemester = (r) => (S.cfg.semester === 'auto' ? window.Phrases.semesterOf(r.date) : +S.cfg.semester);
-  const rndPick = (a) => a[Math.floor(Math.random() * a.length)];
-  function randomGender() { return rndPick(['남', '여']); }
-  /** 범위 안에서 무작위 시간(가능하면 5분 단위) */
-  function randomMinutes(type) {
-    let lo = +(type === IND ? S.cfg.rIndLo : S.cfg.rParLo) || 10, hi = +(type === IND ? S.cfg.rIndHi : S.cfg.rParHi) || lo;
-    if (lo > hi) [lo, hi] = [hi, lo];
-    const steps = [];
-    for (let m = Math.ceil(lo / 5) * 5; m <= hi; m += 5) steps.push(m);
-    return steps.length ? rndPick(steps) : lo + Math.floor(Math.random() * (hi - lo + 1));
-  }
   const unedited = (r) => r.title === r.genTitle && r.content === r.genContent;
+  const topicsOf = (r) => (r.sub ? window.Phrases.topics(S.cfg.grade, r.type, recSemester(r), r.sub) : []);
 
-  function applyPhrase(r, opts = {}) {
+  /** 선생님이 고른 상담구분·세부 주제와 메모로 기본 문구 채우기
+   *  - 메모가 있으면 상담내용은 메모를 그대로 문장으로 다듬어 사용(없는 사실을 만들지 않음)
+   *  - 자동 문구가 없는 상담구분(민감 사안 등)은 메모나 직접 작성·AI로 채움 */
+  function applyPhrase(r) {
     r.sem = recSemester(r);
-    const g = window.Phrases.generate(S.cfg.grade, r.type, { topic: opts.topic, positive: S.positive, semester: r.sem, avoid: usedKeys(r.id) });
-    r.title = r.genTitle = g.title;
-    r.content = r.genContent = g.content;
-    r.topic = opts.topic || '';
-    r.pairKey = g.pairKey;
-    r.genTopic = g.topic;
-    const subs = subOpts(r.type);
-    r.sub = subs.includes(g.e) ? g.e : subs.includes('기타') ? '기타' : subs[0];
+    if (!r.sub) return false;
+    const memoContent = window.Phrases.memoToContent(r.memo);
+    const g = window.Phrases.generate(S.cfg.grade, r.type, { e: r.sub, topic: r.topic, positive: S.positive, semester: r.sem, avoid: usedKeys(r.id) });
+    if (!g && !memoContent) { r.title = r.genTitle = ''; r.content = r.genContent = ''; r.pairKey = ''; return false; }
+    // 메모가 있으면 제목도 메모와 어긋나지 않게 고른 주제(없으면 상담구분)로
+    r.title = r.genTitle = memoContent || !g ? `${r.topic || r.sub} 상담` : g.title;
+    r.content = r.genContent = memoContent || g.content;
+    r.pairKey = g && !memoContent ? g.pairKey : '';
+    r.genTopic = g ? g.topic : '';
+    r.source = 'template';
+    return true;
   }
   function sortRecords() {
     S.records.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.type === b.type ? a.id - b.id : a.type === IND ? -1 : 1));
@@ -448,10 +440,12 @@
       if (!r.fresh) continue;
       r.fresh = false;
       r.media = r.type === IND ? c.mediaInd : c.mediaPar;
-      r.gender = c.genderMode === 'each' ? '' : c.genderMode === 'random' ? randomGender() : c.genderMode;
-      r.minutes = c.timeMode === 'type' ? +(r.type === IND ? c.minInd : c.minPar) : c.timeMode === 'random' ? randomMinutes(r.type) : '';
+      r.gender = c.genderMode === 'each' ? '' : c.genderMode;
+      r.minutes = c.timeMode === 'type' ? +(r.type === IND ? c.minInd : c.minPar) : '';
       r.people = c.people;
-      applyPhrase(r);
+      // 상담 내용은 선생님이 상담구분·주제·메모를 고른 뒤에 채움 (임의 생성하지 않음)
+      r.sub = ''; r.topic = ''; r.memo = ''; r.title = r.genTitle = ''; r.content = r.genContent = ''; r.source = '';
+      r.sem = recSemester(r);
     }
     if (!S.sortedOnce) { sortRecords(); S.sortedOnce = true; }
   }
@@ -472,10 +466,10 @@
 
   function renderStep3() {
     $('#step3').innerHTML = `
-      <div class="step-head"><div><h1>상담 기록 확인</h1><p>생성된 문구는 후보입니다. 실제 상담 내용과 맞는지 확인하고 고친 뒤 <b>확인</b>에 체크해 주세요.</p></div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <div class="step-head"><div><h1>상담 기록 작성</h1><p>실제 상담에 맞게 <b>상담구분 → 주제</b>를 고르세요. <b>메모</b>를 적으면 그 내용으로 기록되고, AI로 문장을 다듬을 수도 있어요.</p></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
           <label class="switch"><input type="checkbox" id="posFirst" ${S.positive ? 'checked' : ''}> 긍정적 문구 우선</label>
-          <button class="btn" id="regenAll">${I.refresh} 문구 전체 다시 만들기</button>
+          <button class="btn" id="regenAll">${I.refresh} 기본 문구 다시 만들기</button>
           <button class="btn primary" data-confirm-all>${I.ok} 전체 확인</button>
         </div></div>
       <div class="stats" id="statsArea"></div>
@@ -488,23 +482,26 @@
         <button class="btn sm" id="unconfirmAll">확인 해제</button>
       </div>
       <div class="bulk" id="bulkArea"></div>
+      <details class="card ai-card" id="aiArea" ${S.aiOpen ? 'open' : ''}></details>
       <div class="table-wrap"><table class="rec"><thead><tr>
         <th style="width:34px"><input type="checkbox" id="selAll" aria-label="모두 선택"></th><th>번호</th><th style="width:150px">상담일자</th><th style="width:120px">중분류</th><th style="width:150px">상담구분</th>
-        <th style="width:82px">성별</th><th style="width:150px">주제</th><th style="min-width:180px">상담제목</th><th style="min-width:300px">상담내용</th><th style="width:108px">상담시간(분)</th><th style="width:120px">상담매체</th><th style="width:64px"><label class="confirm-box">전체<input type="checkbox" id="confirmHead" aria-label="목록 전체 확인"></label></th><th style="width:70px"></th>
+        <th style="width:150px">세부 주제</th><th style="min-width:220px">상담 메모 <span class="hint" style="font-weight:500">(선택)</span></th><th style="width:82px">성별</th><th style="min-width:180px">상담제목</th><th style="min-width:300px">상담내용</th><th style="width:108px">상담시간(분)</th><th style="width:120px">상담매체</th><th style="width:64px"><label class="confirm-box">전체<input type="checkbox" id="confirmHead" aria-label="목록 전체 확인"></label></th><th style="width:70px"></th>
       </tr></thead><tbody id="recBody"></tbody></table></div>
       <div class="footer-nav"><button class="btn lg" data-go="2">${I.left} 이전</button><span class="msg" id="s3msg"></span><button class="btn primary lg" id="toStep4">검증하고 저장하기 ${I.right}</button></div>`;
     renderBulk();
+    renderAi();
     renderRows();
     renderStats();
   }
 
   function renderBulk() {
     const sel = S.selected.size;
+    const subSel = (id, type) => `<select class="input" id="${id}" aria-label="${type} 상담구분"><option value="">상담구분</option>${subOpts(type).map((o) => `<option>${esc(o)}</option>`).join('')}</select>`;
     $('#bulkArea').innerHTML = `
       <span>적용 대상: <span class="target">${sel ? `선택한 ${sel}건` : '현재 목록 전체'}</span> <span class="hint">(확인된 행 제외)</span></span>
-      <div class="grp"><span>성별</span>${genderOpts().map((g) => `<button class="btn xs" data-bulk-gender="${esc(g)}">${esc(g)}</button>`).join('')}<button class="btn xs" id="bulkGenderRnd">남·여 무작위</button><button class="btn xs" data-bulk-gender="">비우기</button></div>
-      <div class="grp"><span>시간</span><input class="input" type="number" min="1" max="600" id="bulkMin" style="width:80px" placeholder="분"><button class="btn xs" id="bulkMinBtn">적용</button>
-        <button class="btn xs" id="bulkMinRnd" title="개인 ${S.cfg.rIndLo}~${S.cfg.rIndHi}분, 학부모 ${S.cfg.rParLo}~${S.cfg.rParHi}분">무작위 (개인 ${S.cfg.rIndLo}~${S.cfg.rIndHi}분·학부모 ${S.cfg.rParLo}~${S.cfg.rParHi}분)</button></div>
+      <div class="grp"><span>상담구분</span>${subSel('bulkSubInd', IND)}<span class="badge ind">개인</span>${subSel('bulkSubPar', PAR)}<span class="badge par">학부모</span><button class="btn xs" id="bulkSubBtn">적용</button></div>
+      <div class="grp"><span>성별</span>${genderOpts().map((g) => `<button class="btn xs" data-bulk-gender="${esc(g)}">${esc(g)}</button>`).join('')}<button class="btn xs" data-bulk-gender="">비우기</button></div>
+      <div class="grp"><span>시간</span><input class="input" type="number" min="1" max="600" id="bulkMin" style="width:80px" placeholder="분"><button class="btn xs" id="bulkMinBtn">적용</button></div>
       <div class="grp"><span>매체</span><select class="input" id="bulkMediaInd" aria-label="개인상담 매체">${mediaOpts().map((o) => `<option ${o === S.cfg.mediaInd ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select><span class="badge ind">개인</span>
         <select class="input" id="bulkMediaPar" aria-label="학부모상담 매체">${mediaOpts().map((o) => `<option ${o === S.cfg.mediaPar ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select><span class="badge par">학부모</span><button class="btn xs" id="bulkMediaBtn">유형별 적용</button></div>`;
   }
@@ -516,7 +513,7 @@
   function rowHtml(r, idx) {
     const lock = r.confirmed ? 'disabled' : '';
     const subs = subOpts(r.type);
-    const topics = window.Phrases.topics(S.cfg.grade, r.type, recSemester(r));
+    const topics = topicsOf(r);
     const mOpts = mediaOpts();
     const xl = S.an ? S.an.dataStart + idx : idx + 2;
     const edited = (r.title !== r.genTitle) !== (r.content !== r.genContent);
@@ -526,32 +523,103 @@
       <td class="num">${idx + 1}<div class="xlrow">엑셀 ${xl}행</div></td>
       <td><input class="input" type="date" data-f="date" value="${r.date}" ${lock}><div class="xlrow">${ymd(r.date)} · ${r.date ? recSemester(r) + '학기' : ''}${r.date && dayInfo(r.date).off ? ' · <span style="color:var(--red)">휴일</span>' : ''}${!inPeriod ? ' · <span style="color:var(--red)">기간 밖</span>' : ''}</div></td>
       <td><select class="input" data-f="type" ${lock}><option ${r.type === IND ? 'selected' : ''}>${IND}</option><option ${r.type === PAR ? 'selected' : ''}>${PAR}</option></select></td>
-      <td><select class="input" data-f="sub" ${lock}>${subs.map((o) => `<option ${o === r.sub ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></td>
+      <td><select class="input" data-f="sub" ${lock} style="${r.sub ? '' : 'border-color:var(--amber)'}"><option value="">선택</option>${subs.map((o) => `<option ${o === r.sub ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></td>
+      <td><select class="input" data-f="topic" ${lock || (!r.sub ? 'disabled' : '')}>${!r.sub ? '<option value="">구분 먼저</option>'
+        : topics.length ? `<option value="">아무 주제나</option>${topics.map((t) => `<option ${t === r.topic ? 'selected' : ''}>${esc(t)}</option>`).join('')}`
+        : '<option value="">메모·직접 작성</option>'}</select></td>
+      <td><textarea class="input" data-f="memo" rows="2" ${lock} placeholder="${idx === 0 ? '예) 수학 서술형 어려움, 풀이 과정 쓰기 연습 안내' : '실제 상담 내용 메모'}">${esc(r.memo || '')}</textarea></td>
       <td><select class="input" data-f="gender" ${lock} style="${r.gender ? '' : 'border-color:var(--amber)'}"><option value="">선택</option>${genderOpts().map((o) => `<option ${o === r.gender ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></td>
-      <td><select class="input" data-f="topic" ${lock}><option value="">자동 (${esc(r.genTopic || '')})</option>${topics.map((t) => `<option ${t === r.topic ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></td>
-      <td><input class="input" data-f="title" value="${esc(r.title)}" ${lock}>${edited ? '<div class="edited-mark">제목·내용 중 하나만 수정됨</div>' : ''}</td>
-      <td><textarea class="input" data-f="content" rows="2" ${lock}>${esc(r.content)}</textarea></td>
+      <td><input class="input" data-f="title" value="${esc(r.title)}" ${lock} placeholder="${r.sub ? '직접 입력' : ''}">${r.source === 'ai' ? '<div class="edited-mark" style="color:var(--blue)">AI 문구</div>' : edited ? '<div class="edited-mark">제목·내용 중 하나만 수정됨</div>' : ''}</td>
+      <td><textarea class="input" data-f="content" rows="2" ${lock} placeholder="${r.sub ? '직접 입력하거나 메모·AI로 채우기' : '상담구분을 먼저 골라 주세요'}">${esc(r.content)}</textarea></td>
       <td><div class="time-cell"><input class="input" type="number" min="1" max="600" data-f="minutes" value="${r.minutes}" ${lock} style="${r.minutes ? '' : 'border-color:var(--amber)'}"><span class="conv">${r.minutes ? `${Math.floor(r.minutes / 60)}시 ${r.minutes % 60}분` : '입력 필요'}</span></div></td>
       <td><select class="input" data-f="media" ${lock}>${mOpts.map((o) => `<option ${o === r.media ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select></td>
       <td><label class="confirm-box"><input type="checkbox" data-f="confirmed" ${r.confirmed ? 'checked' : ''}>${r.confirmed ? '확인' : '미확인'}</label></td>
-      <td><div class="row-actions"><button class="icon-btn" data-regen title="이 행 문구 다시 만들기" ${lock}>${I.refresh}</button><button class="icon-btn danger" data-del title="이 기록 삭제" ${lock}>${I.trash}</button></div></td>
+      <td><div class="row-actions"><button class="icon-btn" data-regen title="이 행 기본 문구 다시 만들기" ${lock}>${I.refresh}</button><button class="icon-btn" data-ai-row title="이 행만 AI 요청문 복사" ${lock}>${I.ai}</button><button class="icon-btn danger" data-del title="이 기록 삭제" ${lock}>${I.trash}</button></div></td>
     </tr>`;
+  }
+
+  // ---------- AI로 문구 다듬기 (API 키 없이: 요청문 복사 → AI 사이트에 붙여넣기 → 답 붙여넣기) ----------
+  const AI_SITES = { chatgpt: ['ChatGPT', 'https://chatgpt.com/'], claude: ['Claude', 'https://claude.ai/new'], gemini: ['Gemini', 'https://gemini.google.com/app'] };
+  function aiTargets() {
+    const base = S.selected.size ? S.records.filter((r) => S.selected.has(r.id)) : S.records;
+    return base.filter((r) => !r.confirmed);
+  }
+  function renderAi() {
+    const n = aiTargets().length;
+    const noSub = aiTargets().filter((r) => !r.sub).length;
+    const keep = $('#aiResult')?.value || '';
+    $('#aiArea').innerHTML = `
+      <summary><span class="ai-title">${I.ai} AI로 문구 다듬기</span> <span class="badge">선택 사항</span> <span class="hint">기본 문구가 식상할 때, ChatGPT·Claude·Gemini로 한 번에 다듬어요</span></summary>
+      <ol class="ai-steps">
+        <li><b>요청문 복사</b> — 대상: <b>${S.selected.size ? `선택한 기록 ${n}건` : `확인 안 한 기록 ${n}건`}</b>${noSub ? ` <span style="color:var(--amber)">(상담구분 미선택 ${noSub}건 포함)</span>` : ''}
+          <div class="ai-btns">${Object.entries(AI_SITES).map(([k, [name]]) => `<button class="btn sm ai-${k}" data-ai="${k}">${I.copy} 복사 + ${name} 열기</button>`).join('')}<button class="btn sm" data-ai="copy">요청문만 복사</button></div></li>
+        <li><b>AI 사이트에 붙여넣기</b> (Ctrl+V → Enter)</li>
+        <li><b>AI 답을 아래에 붙여넣고 [결과 적용]</b>
+          <textarea class="input" id="aiResult" rows="4" placeholder="AI가 준 답을 그대로 붙여넣으세요.&#10;예) 3 | 수학 학습 상담 | 수학 서술형 문제에서 풀이 과정을 쓰는 방법을 함께 연습하고 안내함."></textarea>
+          <div class="ai-btns"><button class="btn primary sm" id="aiApply">${I.ok} 결과 적용</button><span class="hint">확인한 행은 바뀌지 않아요.</span></div></li>
+      </ol>
+      <p class="hint">🔒 이 앱은 아무것도 전송하지 않아요. 요청문은 선생님이 직접 AI 사이트에 붙여넣는 것이니, <b>메모에 학생·학부모 이름 등 개인정보는 쓰지 마세요.</b></p>`;
+    $('#aiResult').value = keep;
+  }
+  document.addEventListener('toggle', (e) => { if (e.target.id === 'aiArea') S.aiOpen = e.target.open; }, true);
+  function buildPrompt(list) {
+    const grade = S.cfg.grade;
+    const lines = list.map((r) => {
+      const no = S.records.indexOf(r) + 1;
+      const cat = [r.sub || '(미선택)', r.topic].filter(Boolean).join(' > ');
+      return `${no} | ${r.date} (${recSemester(r)}학기) | ${r.type} | ${cat} | 메모: ${String(r.memo || '').replace(/[\r\n|]+/g, ' ').trim() || '(없음)'}`;
+    });
+    return `당신은 초등학교 ${grade}학년 담임교사의 나이스(NEIS) 상담 기록 작성을 돕는 도우미입니다.
+아래 상담 기록마다 '상담제목'과 '상담내용'을 써 주세요.
+
+[작성 규칙]
+- 교사 메모에 적힌 실제 상담 내용만 바탕으로 쓰고, 메모에 없는 사실(사건, 진단, 가정 사정 등)은 절대 지어내지 마세요.
+- 메모가 '(없음)'이면 상담구분과 주제에 맞는 일반적이고 무난한 표현으로 쓰세요.
+- 상담제목: 15자 이내의 간결한 명사형
+- 상담내용: 1~2문장, 줄바꿈 없이 한 줄, '~에 대해 상담함.', '~을 안내함.', '~하도록 격려함.', '~을 공유함.' 같은 형태로 끝내기
+- 객관적이고 교사다운 표현을 쓰고, 지나치게 부정적이거나 자극적인 표현은 피하기
+- 학생·학부모 이름 등 개인정보는 쓰지 않기
+- ${grade}학년 학생 수준과 해당 학기에 어울리게 쓰기
+
+[출력 형식]
+설명이나 인사 없이, 기록마다 아래 형식으로 한 줄씩만 출력하세요. 번호는 그대로 유지하세요.
+번호 | 상담제목 | 상담내용
+
+[상담 기록]
+번호 | 날짜 | 중분류 | 상담구분 > 주제 | 메모
+${lines.join('\n')}`;
+  }
+  function parseAiResult(text) {
+    const out = [];
+    for (let line of String(text || '').split(/\r?\n/)) {
+      line = line.replace(/[｜]/g, '|').replace(/^\s*[-*]\s+/, '').trim().replace(/^\|/, '').replace(/\|$/, '').trim();
+      if (!line.includes('|')) continue;
+      const parts = line.split('|').map((s) => s.replace(/\*\*/g, '').trim());
+      const no = parseInt(parts[0], 10);
+      if (!(no >= 1) || parts.length < 3) continue;
+      const title = parts[1], content = parts.slice(2).join(' ').replace(/\s{2,}/g, ' ').trim();
+      if (!title || !content || /^-+$/.test(title)) continue;
+      out.push({ no, title, content });
+    }
+    return out;
   }
 
   function renderRows() {
     const list = visibleRecords();
     const indexOf = new Map(S.records.map((r, i) => [r.id, i]));
-    $('#recBody').innerHTML = list.length ? list.map((r) => rowHtml(r, indexOf.get(r.id))).join('') : `<tr><td colspan="13" class="empty">표시할 기록이 없습니다.</td></tr>`;
+    $('#recBody').innerHTML = list.length ? list.map((r) => rowHtml(r, indexOf.get(r.id))).join('') : `<tr><td colspan="14" class="empty">표시할 기록이 없습니다.</td></tr>`;
     const sa = $('#selAll');
     if (sa) sa.checked = list.length > 0 && list.every((r) => S.selected.has(r.id));
     const ch = $('#confirmHead');
     if (ch) ch.checked = list.length > 0 && list.every((r) => r.confirmed);
+    if ($('#aiArea') && $('#aiArea').innerHTML) renderAi();
   }
   function rerenderRow(r) {
     const tr = document.querySelector(`#recBody tr[data-id="${r.id}"]`);
     if (!tr) return;
     const idx = S.records.indexOf(r);
     tr.outerHTML = rowHtml(r, idx);
+    if ($('#aiArea')) renderAi();
   }
 
   function renderStats() {
@@ -834,8 +902,49 @@
       if (fb) { S.filter = fb.dataset.filter; S.selected.clear(); renderStep3(); return; }
       if (t.closest('#regenAll')) {
         let n = 0;
-        for (const r of S.records) if (!r.confirmed) { applyPhrase(r, { topic: r.topic }); n++; }
-        renderRows(); toast(`확인하지 않은 ${n}건의 문구를 다시 만들었습니다.`); return;
+        for (const r of S.records) if (!r.confirmed && r.sub && r.source !== 'ai' && unedited(r) && applyPhrase(r)) n++;
+        renderRows();
+        toast(n ? `기본 문구 ${n}건을 다시 만들었습니다. (직접 고친 문구·AI 문구·확인한 행은 그대로)` : '다시 만들 기록이 없어요. 상담구분을 먼저 골라 주세요.', n ? '' : 'err');
+        return;
+      }
+      const aiBtn = t.closest('[data-ai]');
+      if (aiBtn) {
+        const list = aiTargets();
+        if (!list.length) { toast('요청할 기록이 없어요. (확인한 행은 제외돼요)', 'err'); return; }
+        const ok = await copyText(buildPrompt(list));
+        if (!ok) { toast('복사하지 못했어요. 다시 시도해 주세요.', 'err'); return; }
+        const site = AI_SITES[aiBtn.dataset.ai];
+        if (site) window.open(site[1], '_blank', 'noopener');
+        toast(`${list.length}건 요청문을 복사했어요.${site ? ` ${site[0]}에 붙여넣기(Ctrl+V) 해 주세요.` : ''}`, 'ok');
+        return;
+      }
+      if (t.closest('#aiApply')) {
+        const items = parseAiResult($('#aiResult').value);
+        if (!items.length) { toast("AI 답에서 '번호 | 제목 | 내용' 형식을 찾지 못했어요.", 'err'); return; }
+        let n = 0, skipped = 0;
+        for (const it of items) {
+          const r = S.records[it.no - 1];
+          if (!r || r.confirmed) { skipped++; continue; }
+          r.title = r.genTitle = it.title; r.content = r.genContent = it.content; r.source = 'ai'; r.pairKey = '';
+          n++;
+        }
+        $('#aiResult').value = '';
+        renderRows(); renderStats();
+        toast(`${n}건에 AI 문구를 적용했어요.${skipped ? ` (확인한 행·없는 번호 ${skipped}건 제외)` : ''} 내용을 꼭 확인해 주세요.`, n ? 'ok' : 'err');
+        return;
+      }
+      if (t.closest('#bulkSubBtn')) {
+        const si = $('#bulkSubInd').value, sp = $('#bulkSubPar').value;
+        if (!si && !sp) { toast('적용할 상담구분을 골라 주세요.', 'err'); return; }
+        let n = 0;
+        for (const r of bulkTargets()) {
+          const v = r.type === IND ? si : sp;
+          if (!v) continue;
+          r.sub = v; r.topic = '';
+          if (!r.title && !r.content || (r.source === 'template' && unedited(r))) applyPhrase(r);
+          n++;
+        }
+        renderRows(); renderStats(); toast(`${n}건의 상담구분을 바꾸고 기본 문구를 채웠어요.`); return;
       }
       if (t.closest('#addRow')) {
         const type = S.filter === PAR ? PAR : IND;
@@ -845,17 +954,9 @@
       }
       if (t.closest('#toStep4')) { S.maxStep = 4; go(4); return; }
       if (t.closest('#sortRows')) { sortRecords(); renderRows(); toast('날짜순으로 정렬했습니다.'); return; }
-      if (t.closest('#bulkGenderRnd')) {
-        const list = bulkTargets(); list.forEach((r) => (r.gender = randomGender())); renderRows(); renderStats();
-        toast(`${list.length}건의 성별을 남·여 무작위로 배치했습니다.`); return;
-      }
-      if (t.closest('#bulkMinRnd')) {
-        const list = bulkTargets(); list.forEach((r) => (r.minutes = randomMinutes(r.type))); renderRows(); renderStats();
-        toast(`${list.length}건의 상담시간을 범위 안에서 무작위로 정했습니다.`); return;
-      }
       if (t.closest('#confirmAll, [data-confirm-all]')) {
-        const miss = S.records.filter((r) => !r.gender || !r.minutes || !r.title || !r.content).length;
-        if (miss && !(await confirmBox('전체 확인 완료', `<p>성별·시간·제목·내용이 비어 있는 기록이 ${miss}건 있습니다. 그래도 확인 처리할까요? (검증 단계에서 오류로 표시됩니다)</p>`, '확인 처리'))) return;
+        const miss = S.records.filter((r) => !r.sub || !r.gender || !r.minutes || !r.title || !r.content).length;
+        if (miss && !(await confirmBox('전체 확인 완료', `<p>상담구분·성별·시간·제목·내용이 비어 있는 기록이 ${miss}건 있습니다. 그래도 확인 처리할까요? (검증 단계에서 오류로 표시됩니다)</p>`, '확인 처리'))) return;
         if (!miss && !(await confirmBox('전체 확인 완료', '<p>모든 기록이 실제 상담 내용과 일치하는지 확인하셨나요? 확인된 행은 잠겨서 실수로 바뀌지 않습니다.</p>', '모두 확인'))) return;
         S.records.forEach((r) => (r.confirmed = true)); renderRows(); renderStats(); toast(`${S.records.length}건을 모두 확인 처리했습니다.`, 'ok'); return;
       }
@@ -875,7 +976,17 @@
       const tr = t.closest('tr[data-id]');
       if (tr) {
         const r = S.records.find((x) => x.id === +tr.dataset.id);
-        if (t.closest('[data-regen]')) { applyPhrase(r, { topic: r.topic }); rerenderRow(r); return; }
+        if (t.closest('[data-regen]')) {
+          if (!r.sub) { toast('상담구분을 먼저 골라 주세요.', 'err'); return; }
+          if (!applyPhrase(r)) toast('이 상담구분은 자동 문구가 없어요. 메모를 적거나 직접 쓰거나 AI로 채워 주세요.', 'err');
+          rerenderRow(r); return;
+        }
+        if (t.closest('[data-ai-row]')) {
+          const ok = await copyText(buildPrompt([r]));
+          toast(ok ? `${S.records.indexOf(r) + 1}번 요청문을 복사했어요. AI 답을 위쪽 'AI로 문구 다듬기' 칸에 붙여넣어 주세요.` : '복사하지 못했어요.', ok ? 'ok' : 'err');
+          if (ok) { S.aiOpen = true; $('#aiArea').open = true; }
+          return;
+        }
         if (t.closest('[data-del]')) {
           if (await confirmBox('기록 삭제', `<p>${fmtDate(r.date)} ${r.type} 기록을 삭제할까요?</p>`, '삭제', true)) {
             S.records.splice(S.records.indexOf(r), 1); S.selected.delete(r.id); renderRows(); renderStats();
@@ -932,7 +1043,7 @@
       if (!tr || !t.dataset.f) return;
       const r = S.records.find((x) => x.id === +tr.dataset.id);
       const f = t.dataset.f;
-      if (f === 'title' || f === 'content') { r[f] = t.value; return; }
+      if (f === 'title' || f === 'content' || f === 'memo') { r[f] = t.value; return; }
       if (f === 'minutes') {
         r.minutes = t.value === '' ? '' : Math.max(0, Math.round(+t.value));
         const conv = tr.querySelector('.conv');
@@ -949,13 +1060,13 @@
     if (S.step === 1 && t.dataset.cfg) {
       if (['grade'].includes(t.dataset.cfg)) {
         // 학년이 바뀌면 아직 확인하지 않은 기록의 문구를 새 학년 기준으로 다시 생성
-        const n = S.records.filter((r) => !r.fresh && !r.confirmed).length;
-        S.records.forEach((r) => { if (!r.fresh && !r.confirmed) applyPhrase(r); });
-        if (n) toast(`학년 변경: 확인하지 않은 ${n}건의 문구를 다시 만들었습니다.`);
+        let n = 0;
+        S.records.forEach((r) => { if (!r.fresh && !r.confirmed && r.sub && r.source === 'template' && unedited(r) && applyPhrase(r)) n++; });
+        if (n) toast(`학년 변경: 확인하지 않은 기본 문구 ${n}건을 다시 만들었습니다.`);
       }
       if (t.dataset.cfg === 'semester') {
         let n = 0;
-        S.records.forEach((r) => { if (!r.fresh && !r.confirmed && unedited(r) && recSemester(r) !== r.sem) { applyPhrase(r); n++; } });
+        S.records.forEach((r) => { if (!r.fresh && !r.confirmed && r.sub && r.source === 'template' && unedited(r) && recSemester(r) !== r.sem && applyPhrase(r)) n++; });
         if (n) toast(`학기 변경: 확인하지 않은 ${n}건의 문구를 새 학기에 맞게 다시 만들었습니다.`);
       }
       if (t.dataset.cfg === 'timeMode' || t.dataset.cfg === 'genderMode') renderStep1();
@@ -971,13 +1082,13 @@
       toast(t.checked ? `${list.length}건을 확인 처리했습니다.` : `${list.length}건의 확인을 해제했습니다.`, t.checked ? 'ok' : '');
       return;
     }
-    if (t.id === 'selAll') { visibleRecords().forEach((r) => (t.checked ? S.selected.add(r.id) : S.selected.delete(r.id))); renderRows(); renderBulk(); return; }
+    if (t.id === 'selAll') { visibleRecords().forEach((r) => (t.checked ? S.selected.add(r.id) : S.selected.delete(r.id))); renderRows(); renderBulk(); renderAi(); return; }
     if (t.dataset.copied) { t.checked ? S.copied.add(t.dataset.copied) : S.copied.delete(t.dataset.copied); renderCopyGrid(); return; }
     if (S.step === 3) {
       const tr = t.closest('tr[data-id]');
       if (!tr) return;
       const r = S.records.find((x) => x.id === +tr.dataset.id);
-      if (t.dataset.sel !== undefined) { t.checked ? S.selected.add(r.id) : S.selected.delete(r.id); renderBulk(); return; }
+      if (t.dataset.sel !== undefined) { t.checked ? S.selected.add(r.id) : S.selected.delete(r.id); renderBulk(); renderAi(); return; }
       const f = t.dataset.f;
       if (f === 'confirmed') { r.confirmed = t.checked; S.filter === 'todo' ? renderRows() : rerenderRow(r); renderStats(); return; }
       if (f === 'type') {
@@ -986,21 +1097,27 @@
         // 상담구분 자동 연동 + 매체·시간 기본값 전환 + 유형에 맞는 문구 재생성
         if (r.media === (old === IND ? S.cfg.mediaInd : S.cfg.mediaPar)) r.media = r.type === IND ? S.cfg.mediaInd : S.cfg.mediaPar;
         if (S.cfg.timeMode === 'type' && +r.minutes === +(old === IND ? S.cfg.minInd : S.cfg.minPar)) r.minutes = +(r.type === IND ? S.cfg.minInd : S.cfg.minPar);
+        // 중분류가 바뀌면 상담구분 목록이 달라지므로 구분·주제를 다시 고르게 함 (메모는 유지)
         r.topic = '';
-        applyPhrase(r);
+        if (!subOpts(r.type).includes(r.sub)) r.sub = '';
+        if (r.source !== 'ai' && unedited(r)) { if (!r.sub || !applyPhrase(r)) { r.title = r.genTitle = ''; r.content = r.genContent = ''; } }
         rerenderRow(r); renderStats();
-        toast(`${r.type}(으)로 바꾸고 상담구분을 '${r.sub}'(으)로 맞췄습니다.`);
+        toast(r.sub ? `${r.type}(으)로 바꿨습니다.` : `${r.type}(으)로 바꿨습니다. 상담구분을 다시 골라 주세요.`);
         return;
       }
-      if (f === 'topic') { applyPhrase(r, { topic: t.value }); r.topic = t.value; rerenderRow(r); return; }
+      const canAuto = () => !r.title && !r.content || (r.source !== 'ai' && unedited(r));
+      if (f === 'sub') { r.sub = t.value; r.topic = ''; if (canAuto()) { if (!applyPhrase(r)) { r.title = r.genTitle = ''; r.content = r.genContent = ''; } } rerenderRow(r); return; }
+      if (f === 'topic') { r.topic = t.value; if (canAuto() || r.source === 'template') applyPhrase(r); rerenderRow(r); return; }
+      if (f === 'memo') { r.memo = t.value; if (r.sub && canAuto()) applyPhrase(r); rerenderRow(r); return; }
       if (f === 'date') {
         const oldSem = r.sem;
         r.date = t.value;
-        // 학기가 바뀌고 문구를 고치지 않았다면 새 학기에 맞는 문구로 다시 만듦
-        if (r.date && recSemester(r) !== oldSem && unedited(r)) { applyPhrase(r, { topic: '' }); toast(`${recSemester(r)}학기 날짜라 문구를 ${recSemester(r)}학기에 맞게 다시 만들었습니다.`); }
+        // 학기가 바뀌고 기본 문구를 고치지 않았다면 새 학기에 맞게 다시 만듦
+        if (r.date && r.sub && recSemester(r) !== oldSem && r.source === 'template' && unedited(r) && !r.memo) { applyPhrase(r); toast(`${recSemester(r)}학기 날짜라 기본 문구를 ${recSemester(r)}학기에 맞게 다시 만들었습니다.`); }
+        r.sem = recSemester(r);
         rerenderRow(r); renderStats(); return;
       }
-      if (f === 'sub' || f === 'gender' || f === 'media') { r[f] = t.value; if (f === 'gender') { t.style.borderColor = r.gender ? '' : 'var(--amber)'; renderStats(); } return; }
+      if (f === 'gender' || f === 'media') { r[f] = t.value; if (f === 'gender') { t.style.borderColor = r.gender ? '' : 'var(--amber)'; renderStats(); } return; }
       if (f === 'title' || f === 'content') { rerenderRow(r); return; }
     }
   });

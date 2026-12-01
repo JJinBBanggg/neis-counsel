@@ -179,7 +179,20 @@
     P('학습 상황', '학습', 0, '고학년 학습 상담', ['고학년 교과 학습 상황을 공유하고 자기주도적 학습 습관 형성을 위한 가정 지원 방법에 대해 상담함.', '학기 초 학습 계획과 시간 관리 상황을 공유하고 가정 연계 지도 방법을 안내함.'], 1),
     P('중학교 진학', '기타', 0, '중학교 진학 준비 상담', ['중학교 배정 절차와 진학 준비 사항을 안내함.', '초등학교 생활을 마무리하며 중학교 생활 적응을 위한 준비 방법에 대해 상담함.'], 2, true),
   );
-  for (const band of [low, mid, high]) { band.student.push(...sem.student); band.parent.push(...sem.parent); }
+  // 모든 학년군 공통: 일반적인 상담구분 보강 (민감 사안은 자동 문구 없이 직접 작성)
+  const extra = {
+    student: [
+      P('가정생활', '가정 및 가족관계', 0, '가정생활 상담', ['가정에서의 생활 모습과 가족과 함께하는 시간에 대해 이야기 나누고 상담함.', '가족과의 대화와 가정에서 맡은 역할에 대해 이야기 나누고 실천 방법을 안내함.']),
+      P('가정생활', '가정 및 가족관계', 1, '가족 관계 속 성장', ['가정에서 맡은 일을 스스로 해내는 모습을 함께 이야기하고 칭찬하며 격려함.', '가족을 배려하고 돕는 모습을 칭찬하고 격려함.']),
+      P('스마트 기기 사용', '컴퓨터 및 스마트폰 과사용', 0, '스마트 기기 사용 습관', ['스마트폰과 게임 사용 시간을 스스로 정하고 지키는 방법에 대해 상담함.', '스마트 기기 사용 시간을 줄이고 다른 여가 활동을 찾아보는 방법을 안내함.']),
+      P('스마트 기기 사용', '컴퓨터 및 스마트폰 과사용', 1, '스마트 기기 사용 조절', ['스마트 기기 사용 시간을 스스로 조절하려고 노력하는 모습을 칭찬하고 격려함.', '정한 약속에 맞추어 스마트 기기를 사용하는 모습을 칭찬하고 꾸준히 실천하도록 격려함.']),
+    ],
+    parent: [
+      P('학급 운영 안내', '교사관련상담', 0, '학급 운영 방침 안내', ['담임교사의 학급 운영 방침과 학생 지도 방향을 안내하고 학부모와 의견을 나눔.', '학급 운영과 생활 지도에 대한 학부모의 궁금한 점을 듣고 안내함.']),
+      P('가정 연계 지도', '학생관련상담', 0, '가정 연계 생활 지도', ['학생의 학교생활 모습을 공유하고 가정과 학교가 함께할 수 있는 생활 지도 방법에 대해 상담함.', '학생의 강점과 지도가 필요한 부분을 공유하고 가정 연계 지도 방법을 안내함.']),
+    ],
+  };
+  for (const band of [low, mid, high]) { band.student.push(...sem.student, ...extra.student); band.parent.push(...sem.parent, ...extra.parent); }
 
   const DB = { low, mid, high };
   let seq = 0;
@@ -193,12 +206,28 @@
     return DB[bandOf(grade)][type === '학부모상담' ? 'parent' : 'student']
       .filter((p) => (!p.g6 || +grade === 6) && (!semester || !p.s || p.s === +semester));
   }
-  function topics(grade, type, semester) { return [...new Set(pool(grade, type, semester).map((p) => p.topic))]; }
+  /** 세부 주제 목록. e(상담구분)를 주면 그 구분의 주제만 */
+  function topics(grade, type, semester, e) {
+    return [...new Set(pool(grade, type, semester).filter((p) => !e || p.e === e).map((p) => p.topic))];
+  }
   function rnd(a) { return a[Math.floor(Math.random() * a.length)]; }
 
-  /** 제목+내용 한 묶음 생성. opts: {topic, positive, semester(1|2), avoid:Set(pairKey)} */
+  /** 교사 메모를 상담내용 문장으로 다듬기 (사실은 메모 그대로) */
+  function memoToContent(memo) {
+    let s = String(memo || '').replace(/[\r\n\t]+/g, ' ').replace(/\s{2,}/g, ' ').trim().replace(/[.。]+$/, '');
+    if (!s) return '';
+    // 이미 '~함, ~나눔, ~안내함'처럼 ㅁ받침 명사형이나 '~다'로 끝나면 마침표만
+    const last = s.charCodeAt(s.length - 1) - 0xac00;
+    if ((last >= 0 && last < 11172 && last % 28 === 16) || /다$/.test(s)) return s + '.';
+    // '~안내, ~문의, ~격려'처럼 행동 명사로 끝나면 '함.'을 붙임
+    if (/(안내|문의|권유|지도|격려|공유|칭찬|연습|확인|상담|이야기|약속|협의|요청|당부)$/.test(s)) return s + '함.';
+    return s + '에 대해 상담함.';
+  }
+
+  /** 제목+내용 한 묶음 생성. opts: {e, topic, positive, semester(1|2), avoid:Set(pairKey)} → 후보 없으면 null */
   function generate(grade, type, opts = {}) {
     let list = pool(grade, type, opts.semester);
+    if (opts.e) { list = list.filter((p) => p.e === opts.e); if (!list.length) return null; }
     if (opts.topic) {
       const f = list.filter((p) => p.topic === opts.topic);
       if (f.length) list = f;
@@ -219,5 +248,5 @@
     return { topic: p.topic, e: p.e, pos: p.pos, title: p.t, content: p.c[i], pairKey: p.id + ':' + i, semester: p.s };
   }
 
-  global.Phrases = { generate, topics, bandOf, semesterOf };
+  global.Phrases = { generate, topics, bandOf, semesterOf, memoToContent };
 })(window);
